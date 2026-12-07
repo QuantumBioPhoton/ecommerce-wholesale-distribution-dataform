@@ -1,29 +1,83 @@
 config {
-  "type": "table",
-  "schema": "ewd_raw",
-  "description": "Simulated at-least-once source delivery: duplicates, late event and replay in batch 2.",
-  "tags": [
-    "raw"
-  ],
-  "assertions": {
-    "uniqueKey": [
-      "event_id",
-      "delivery_attempt"
-    ],
-    "nonNull": [
-      "event_id",
-      "ingested_at"
-    ]
+  type: "table",
+  schema: "ewd_raw",
+  description: "Simulated at-least-once source delivery: duplicates, late event and replay in batch 2.",
+  tags: ["raw"],
+  assertions: {
+    uniqueKey: ["event_id", "delivery_attempt"],
+    nonNull: ["event_id", "ingested_at"]
   }
 }
 
 WITH e AS (
- SELECT CONCAT('EV-',session_id,'-',event_type) event_id,session_id,event_type, TIMESTAMP_ADD(TIMESTAMP(session_date), INTERVAL step*5 MINUTE) event_ts
- FROM ${ref("raw_sessions")}  CROSS JOIN UNNEST([STRUCT('view' AS event_type,1 AS step),STRUCT('cart',2),STRUCT('purchase',3)]) WHERE step=1 OR (step=2 AND (order_id IS NOT NULL OR MOD(ABS(FARM_FINGERPRINT(session_id)),3)=0)) OR (step=3 AND order_id IS NOT NULL)
-), deliveries AS (
- SELECT *, TIMESTAMP_ADD(event_ts,INTERVAL 1 HOUR) ingested_at,1 delivery_attempt FROM e
- UNION ALL SELECT *, TIMESTAMP_ADD(event_ts,INTERVAL 2 HOUR),2 FROM e WHERE MOD(ABS(FARM_FINGERPRINT(event_id)),17)=0
- UNION ALL SELECT 'EV-LATE-001','BROWSE00001','view',TIMESTAMP '2026-11-02 08:00:00+00',TIMESTAMP '2026-12-02 09:00:00+00',1 WHERE ${lab.batch}=2
- UNION ALL SELECT *,TIMESTAMP '2026-12-02 10:00:00+00',3 FROM e WHERE event_id='EV-BROWSE00001-view' AND ${lab.batch}=2
+    SELECT
+        CONCAT('EV-', session_id, '-', event_type) AS event_id,
+        session_id,
+        event_type,
+        TIMESTAMP_ADD(
+            TIMESTAMP(session_date),
+            INTERVAL step * 5 MINUTE
+        ) AS event_ts
+    FROM ${ref("raw_sessions")}
+    CROSS JOIN UNNEST([
+        STRUCT('view' AS event_type, 1 AS step),
+        STRUCT('cart', 2),
+        STRUCT('purchase', 3)
+    ])
+    WHERE step = 1
+       OR (
+           step = 2
+           AND (
+               order_id IS NOT NULL
+               OR MOD(ABS(FARM_FINGERPRINT(session_id)), 3) = 0
+           )
+       )
+       OR (step = 3 AND order_id IS NOT NULL)
+),
+
+deliveries AS (
+
+    -- Initial event delivery
+    SELECT
+        *,
+        TIMESTAMP_ADD(event_ts, INTERVAL 1 HOUR) AS ingested_at,
+        1 AS delivery_attempt
+    FROM e
+
+    UNION ALL
+
+    -- Simulated duplicate delivery
+    SELECT
+        *,
+        TIMESTAMP_ADD(event_ts, INTERVAL 2 HOUR),
+        2
+    FROM e
+    WHERE MOD(ABS(FARM_FINGERPRINT(event_id)), 17) = 0
+
+    UNION ALL
+
+    -- Simulated late-arriving event
+    SELECT
+        'EV-LATE-001',
+        'BROWSE00001',
+        'view',
+        TIMESTAMP '2026-11-02 08:00:00+00',
+        TIMESTAMP '2026-12-02 09:00:00+00',
+        1
+    FROM UNNEST([1]) AS seed
+    WHERE ${lab.batch} = 2
+
+    UNION ALL
+
+    -- Simulated event replay
+    SELECT
+        *,
+        TIMESTAMP '2026-12-02 10:00:00+00',
+        3
+    FROM e
+    WHERE event_id = 'EV-BROWSE00001-view'
+      AND ${lab.batch} = 2
 )
-SELECT * FROM deliveries
+
+SELECT *
+FROM deliveries
