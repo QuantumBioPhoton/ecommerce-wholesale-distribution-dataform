@@ -1,0 +1,10 @@
+config {
+  "type": "table",
+  "schema": "ewd_ops",
+  "description": "Source delivery health; simulated as-of not wall-clock freshness.",
+  "tags": [
+    "ops"
+  ]
+}
+
+SELECT DATE '${lab.asOf}' simulation_as_of,COUNT(*) raw_deliveries,COUNT(DISTINCT event_id) distinct_source_events,COUNT(*)-COUNT(DISTINCT event_id) duplicate_deliveries,MAX(ingested_at) latest_ingestion,COUNTIF(TIMESTAMP_DIFF(ingested_at,event_ts,HOUR)>24) late_deliveries FROM ${ref("raw_event_delivery")}

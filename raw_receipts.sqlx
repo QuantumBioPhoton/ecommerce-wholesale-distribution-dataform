@@ -1,0 +1,16 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "One simulated receipt per received PO line; not all POs are received yet.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "receipt_id"
+    ]
+  }
+}
+
+WITH r AS (SELECT *, DATE_ADD(promised_date, INTERVAL (MOD(CAST(RIGHT(product_id,3) AS INT64),4)-1) DAY) receipt_date FROM ${ref("raw_purchase_orders")} )
+SELECT CONCAT('RC-',po_line_id) receipt_id, po_line_id, product_id, warehouse_id, receipt_date, ordered_qty received_qty FROM r WHERE receipt_date<=DATE '${lab.asOf}'

@@ -1,0 +1,9 @@
+config {
+  "type": "assertion",
+  "description": "Example freshness SLO relative to simulated as-of date (6 days); not a production SLA.",
+  "tags": [
+    "quality"
+  ]
+}
+
+SELECT * FROM ${ref("ops_pipeline_health")}  WHERE latest_ingestion IS NULL OR DATE_DIFF(simulation_as_of,DATE(latest_ingestion),DAY)>6

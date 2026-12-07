@@ -1,0 +1,18 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "One-unit return for selected delivered lines; restockable vs damaged.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "return_id"
+    ]
+  }
+}
+
+SELECT CONCAT('RET-',s.order_line_id) return_id,s.order_line_id,s.product_id,s.warehouse_id,DATE_ADD(s.delivered_date,INTERVAL 3 DAY) return_date,1 returned_qty,
+ MOD(CAST(RIGHT(l.order_id,5) AS INT64),2)=0 restockable, ROUND(l.unit_price*(1-l.discount_rate),2) refund_amount
+FROM ${ref("raw_shipments")}  s JOIN ${ref("raw_order_lines")}  l USING(order_line_id)
+WHERE MOD(CAST(RIGHT(l.order_id,5) AS INT64),13)=0 AND DATE_ADD(s.delivered_date,INTERVAL 3 DAY)<=DATE '${lab.asOf}'

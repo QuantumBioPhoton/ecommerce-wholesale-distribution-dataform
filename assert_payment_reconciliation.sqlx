@@ -1,0 +1,10 @@
+config {
+  "type": "assertion",
+  "description": "Captured less refunded equals noncancelled booked value less returns; not revenue recognition.",
+  "tags": [
+    "quality"
+  ]
+}
+
+WITH p AS (SELECT order_line_id,SUM(signed_amount) cash_net FROM ${ref("raw_payments")}  GROUP BY 1)
+SELECT f.order_line_id,p.cash_net,f.ordered_net_value,f.refund_amount FROM ${ref("fact_order_line")}  f LEFT JOIN p USING(order_line_id) WHERE COALESCE(p.cash_net,0)<>IF(f.is_cancelled,0,f.ordered_net_value-f.refund_amount)

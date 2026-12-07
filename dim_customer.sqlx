@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_core",
+  "description": "Conformed customer dimension; no direct contact data.",
+  "tags": [
+    "core"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "customer_id"
+    ]
+  }
+}
+
+SELECT * FROM ${ref("stg_customer_public")}

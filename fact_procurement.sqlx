@@ -1,0 +1,20 @@
+config {
+  "type": "table",
+  "schema": "ewd_core",
+  "description": "One row per PO line; open lines remain visible; single receipt assumption.",
+  "tags": [
+    "core"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "po_line_id"
+    ],
+    "rowConditions": [
+      "received_qty <= ordered_qty"
+    ]
+  },
+  "bigquery": { "partitionBy": "po_date", "clusterBy": ["supplier_id", "product_id"] }
+}
+
+SELECT p.*,r.receipt_id,r.receipt_date,COALESCE(r.received_qty,0) received_qty,DATE_DIFF(r.receipt_date,p.po_date,DAY) actual_lead_days,IF(r.receipt_id IS NULL,NULL,r.receipt_date<=p.promised_date) on_time_receipt
+FROM ${ref("raw_purchase_orders")}  p LEFT JOIN ${ref("raw_receipts")}  r USING(po_line_id)

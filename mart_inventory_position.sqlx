@@ -1,0 +1,17 @@
+config {
+  "type": "table",
+  "schema": "ewd_mart",
+  "description": "Latest inventory position with trailing 14-day shipped demand; no demand gives NULL days of cover.",
+  "tags": [
+    "mart"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_id",
+      "warehouse_id"
+    ]
+  }
+}
+
+WITH demand AS (SELECT product_id,warehouse_id,SUM(shipped_qty)/14.0 avg_daily_units FROM ${ref("fact_order_line")}  WHERE ship_date BETWEEN DATE_SUB(DATE '${lab.asOf}',INTERVAL 13 DAY) AND DATE '${lab.asOf}' GROUP BY 1,2)
+SELECT i.product_id,i.warehouse_id,i.calendar_date snapshot_date,i.on_hand_qty,i.reorder_point,COALESCE(d.avg_daily_units,0) avg_daily_units,SAFE_DIVIDE(i.on_hand_qty,d.avg_daily_units) days_of_cover,i.on_hand_qty<=i.reorder_point reorder_signal FROM ${ref("fact_inventory_daily")}  i LEFT JOIN demand d USING(product_id,warehouse_id) WHERE i.calendar_date=DATE '${lab.asOf}'

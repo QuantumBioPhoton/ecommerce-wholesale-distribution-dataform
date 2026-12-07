@@ -1,0 +1,22 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "OMS order headers. Batch 2 adds 100 orders.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "order_id"
+    ],
+    "nonNull": [
+      "customer_id",
+      "order_date"
+    ]
+  }
+}
+
+SELECT FORMAT('O%05d',n) order_id, FORMAT('C%04d',1+MOD(n*17,300)) customer_id, FORMAT('SES%05d',n) session_id,
+ DATE_ADD(DATE '2026-11-01', INTERVAL IF(n<=1200,MOD(n-1,25),25+MOD(n-1201,4)) DAY) order_date,
+ ['web','mobile','phone'][OFFSET(MOD(n,3))] channel, MOD(n,19)=0 is_cancelled
+FROM UNNEST(GENERATE_ARRAY(1, IF(${lab.batch}=1,1200,1300))) n

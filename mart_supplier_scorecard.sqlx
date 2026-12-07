@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_mart",
+  "description": "Supplier delivery performance; denominator is received PO lines.",
+  "tags": [
+    "mart"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "supplier_id"
+    ]
+  }
+}
+
+SELECT p.supplier_id,s.supplier_name,COUNT(*) po_lines,COUNTIF(receipt_date IS NOT NULL) received_lines,COUNTIF(on_time_receipt) on_time_lines,SAFE_DIVIDE(COUNTIF(on_time_receipt),COUNTIF(receipt_date IS NOT NULL)) on_time_rate,AVG(actual_lead_days) avg_lead_days,SUM(ordered_qty-received_qty) open_units FROM ${ref("fact_procurement")}  p JOIN ${ref("raw_suppliers")}  s USING(supplier_id) GROUP BY 1,2

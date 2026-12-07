@@ -1,0 +1,9 @@
+config {
+  "type": "assertion",
+  "description": "One current product dimension version per product.",
+  "tags": [
+    "quality"
+  ]
+}
+
+SELECT product_id FROM ${ref("dim_product")}  GROUP BY 1 HAVING COUNTIF(is_current)<>1

@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_core",
+  "description": "Date spine including purchase lead-in.",
+  "tags": [
+    "core"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "calendar_date"
+    ]
+  }
+}
+
+SELECT d calendar_date,EXTRACT(YEAR FROM d) calendar_year,EXTRACT(MONTH FROM d) calendar_month,EXTRACT(DAYOFWEEK FROM d) day_of_week FROM UNNEST(GENERATE_DATE_ARRAY(DATE '2026-10-27',DATE '${lab.asOf}')) d

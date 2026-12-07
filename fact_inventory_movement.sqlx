@@ -1,0 +1,19 @@
+config {
+  "type": "table",
+  "schema": "ewd_core",
+  "description": "Signed inventory ledger; cancellations and damaged returns do not add stock.",
+  "tags": [
+    "core"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "movement_id"
+    ]
+  },
+  "bigquery": { "partitionBy": "movement_date", "clusterBy": ["product_id", "warehouse_id"] }
+}
+
+SELECT CONCAT('OPEN-',p.product_id,'-',w.warehouse_id) movement_id,p.product_id,w.warehouse_id,DATE '2026-10-27' movement_date,'OPENING' movement_type,IF(MOD(CAST(RIGHT(p.product_id,3) AS INT64),5)=0,90,300) signed_qty FROM ${ref("raw_products")}  p CROSS JOIN ${ref("raw_warehouses")}  w
+UNION ALL SELECT receipt_id,product_id,warehouse_id,receipt_date,'RECEIPT',received_qty FROM ${ref("raw_receipts")} 
+UNION ALL SELECT shipment_id,product_id,warehouse_id,ship_date,'SHIPMENT',-shipped_qty FROM ${ref("raw_shipments")} 
+UNION ALL SELECT return_id,product_id,warehouse_id,return_date,'RETURN_TO_STOCK',returned_qty FROM ${ref("raw_returns")}  WHERE restockable

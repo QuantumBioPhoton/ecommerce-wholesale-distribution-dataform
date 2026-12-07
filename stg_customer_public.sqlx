@@ -1,0 +1,15 @@
+config {
+  "type": "view",
+  "schema": "ewd_staging",
+  "description": "PII-minimized customer projection. IAM still needed to protect raw emails.",
+  "tags": [
+    "staging"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "customer_id"
+    ]
+  }
+}
+
+SELECT customer_id,segment,state FROM ${ref("raw_customers")}

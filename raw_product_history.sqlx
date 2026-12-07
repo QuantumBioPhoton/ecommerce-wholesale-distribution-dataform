@@ -1,0 +1,20 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "PIM price and lifecycle revisions; effective-date history.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_id",
+      "effective_date"
+    ]
+  }
+}
+
+SELECT product_id, sku, category, subcategory, product_name, base_price list_price, 'ACTIVE' lifecycle_status, DATE '2026-09-01' effective_date FROM ${ref("raw_products")} 
+UNION ALL
+SELECT product_id, sku, category, subcategory, product_name, ROUND(base_price*NUMERIC '1.08',2), 'ACTIVE', DATE '2026-11-15' FROM ${ref("raw_products")}  WHERE MOD(CAST(RIGHT(product_id,3) AS INT64),4)=0
+UNION ALL
+SELECT product_id, sku, category, subcategory, product_name, ROUND(base_price*NUMERIC '1.08',2), 'DISCONTINUED', DATE '2026-12-01' FROM ${ref("raw_products")}  WHERE product_id='P024' AND ${lab.batch}=2

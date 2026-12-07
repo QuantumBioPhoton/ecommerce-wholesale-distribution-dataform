@@ -1,0 +1,25 @@
+config {
+  "type": "table",
+  "schema": "ewd_core",
+  "description": "Periodic daily inventory snapshot; semi-additive across time.",
+  "tags": [
+    "core"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_id",
+      "warehouse_id",
+      "calendar_date"
+    ],
+    "rowConditions": [
+      "on_hand_qty >= 0"
+    ]
+  },
+  "bigquery": { "partitionBy": "calendar_date", "clusterBy": ["product_id", "warehouse_id"] }
+}
+
+WITH daily AS (SELECT product_id,warehouse_id,movement_date,SUM(signed_qty) delta_qty FROM ${ref("fact_inventory_movement")}  GROUP BY 1,2,3), spine AS (
+ SELECT p.product_id,w.warehouse_id,d.calendar_date,p.reorder_point FROM ${ref("raw_products")}  p CROSS JOIN ${ref("raw_warehouses")}  w CROSS JOIN ${ref("dim_date")}  d
+)
+SELECT s.*,COALESCE(delta_qty,0) delta_qty,SUM(COALESCE(delta_qty,0)) OVER(PARTITION BY s.product_id,s.warehouse_id ORDER BY calendar_date ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) on_hand_qty
+FROM spine s LEFT JOIN daily m ON m.product_id=s.product_id AND m.warehouse_id=s.warehouse_id AND m.movement_date=s.calendar_date

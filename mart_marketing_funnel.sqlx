@@ -1,0 +1,18 @@
+config {
+  "type": "table",
+  "schema": "ewd_mart",
+  "description": "Digital session funnel; distinct session flags prevent duplicate-event inflation.",
+  "tags": [
+    "mart"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "session_date",
+      "campaign",
+      "channel"
+    ]
+  }
+}
+
+WITH session_flags AS (SELECT session_id,LOGICAL_OR(event_type='view') viewed,LOGICAL_OR(event_type='cart') carted,LOGICAL_OR(event_type='purchase') purchased FROM ${ref("fact_web_event")}  GROUP BY session_id)
+SELECT s.session_date,s.campaign,s.channel,COUNT(*) sessions,COUNTIF(f.viewed) viewed_sessions,COUNTIF(f.carted) cart_sessions,COUNTIF(f.purchased) purchase_sessions,SAFE_DIVIDE(COUNTIF(f.purchased),COUNT(*)) conversion_rate FROM ${ref("raw_sessions")}  s LEFT JOIN session_flags f USING(session_id) GROUP BY 1,2,3

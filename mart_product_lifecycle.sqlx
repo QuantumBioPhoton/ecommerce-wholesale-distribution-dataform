@@ -1,0 +1,16 @@
+config {
+  "type": "table",
+  "schema": "ewd_mart",
+  "description": "Current product lifecycle rollup, independently aggregated facts avoid fanout.",
+  "tags": [
+    "mart"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_id"
+    ]
+  }
+}
+
+WITH sales AS (SELECT product_id,SUM(shipped_qty) shipped_units,SUM(returned_qty) returned_units,SUM(net_shipped_sales) net_sales FROM ${ref("fact_order_line")}  GROUP BY 1), inv AS (SELECT product_id,SUM(on_hand_qty) on_hand_qty FROM ${ref("mart_inventory_position")}  GROUP BY 1), po AS (SELECT product_id,SUM(ordered_qty) purchased_units,SUM(received_qty) received_units FROM ${ref("fact_procurement")}  GROUP BY 1)
+SELECT d.product_id,d.sku,d.product_name,d.category,d.lifecycle_status,d.list_price,COALESCE(po.purchased_units,0) purchased_units,COALESCE(po.received_units,0) received_units,COALESCE(s.shipped_units,0) shipped_units,COALESCE(s.returned_units,0) returned_units,COALESCE(s.net_sales,0) net_sales,COALESCE(i.on_hand_qty,0) on_hand_qty FROM ${ref("dim_product")}  d LEFT JOIN sales s USING(product_id) LEFT JOIN inv i USING(product_id) LEFT JOIN po USING(product_id) WHERE d.is_current

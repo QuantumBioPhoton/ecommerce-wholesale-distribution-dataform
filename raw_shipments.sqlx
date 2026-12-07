@@ -1,0 +1,22 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "One shipment per eligible line; actual delivery populated only when observed.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "shipment_id"
+    ],
+    "nonNull": [
+      "order_line_id"
+    ]
+  }
+}
+
+WITH s AS (SELECT l.*, DATE_ADD(l.order_date, INTERVAL (1+MOD(CAST(RIGHT(l.order_id,5) AS INT64),4)) DAY) ship_date FROM ${ref("raw_order_lines")}  l JOIN ${ref("raw_orders")}  o USING(order_id) WHERE NOT o.is_cancelled)
+SELECT CONCAT('SHIP-',order_line_id) shipment_id, order_line_id, product_id, warehouse_id, quantity shipped_qty, ship_date,
+ DATE_ADD(order_date, INTERVAL 5 DAY) promised_delivery_date,
+ IF(DATE_ADD(ship_date, INTERVAL 2 DAY)<=DATE '${lab.asOf}',DATE_ADD(ship_date, INTERVAL 2 DAY),NULL) delivered_date
+FROM s WHERE ship_date<=DATE '${lab.asOf}'

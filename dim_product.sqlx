@@ -1,0 +1,25 @@
+config {
+  "type": "table",
+  "schema": "ewd_core",
+  "description": "Kimball Type 2 product dimension; valid_to is exclusive; NULL means current.",
+  "tags": [
+    "core"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_key"
+    ],
+    "nonNull": [
+      "product_id",
+      "effective_date"
+    ],
+    "rowConditions": [
+      "valid_to IS NULL OR valid_to > effective_date"
+    ]
+  }
+}
+
+WITH h AS (
+ SELECT *,LEAD(effective_date) OVER(PARTITION BY product_id ORDER BY effective_date) valid_to FROM ${ref("raw_product_history")} 
+)
+SELECT TO_HEX(SHA256(CONCAT(product_id,'|',CAST(effective_date AS STRING)))) product_key, *, valid_to IS NULL is_current FROM h

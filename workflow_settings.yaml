@@ -1,0 +1,7 @@
+defaultDataset: ewd_core
+defaultAssertionDataset: ewd_assertions
+defaultLocation: US
+dataformCoreVersion: 3.0.43
+vars:
+  lab_batch: "1"
+  inject_bad_data: "false"

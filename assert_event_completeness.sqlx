@@ -1,0 +1,9 @@
+config {
+  "type": "assertion",
+  "description": "Detect missed events or unexpected retained keys. Reset via full refresh before moving back to batch 1.",
+  "tags": [
+    "quality"
+  ]
+}
+
+SELECT r.event_id FROM (SELECT DISTINCT event_id FROM ${ref("raw_event_delivery")} ) r FULL OUTER JOIN ${ref("fact_web_event")}  f USING(event_id) WHERE r.event_id IS NULL OR f.event_id IS NULL

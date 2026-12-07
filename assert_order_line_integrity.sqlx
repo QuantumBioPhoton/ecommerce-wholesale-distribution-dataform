@@ -1,0 +1,10 @@
+config {
+  "type": "assertion",
+  "description": "Blocking source gate: returns rows for duplicate, orphan or invalid lines.",
+  "tags": [
+    "quality"
+  ]
+}
+
+SELECT l.order_line_id,'duplicate' issue FROM ${ref("stg_order_lines")}  l GROUP BY 1 HAVING COUNT(*)<>1
+UNION ALL SELECT l.order_line_id,'orphan or invalid' FROM ${ref("stg_order_lines")}  l LEFT JOIN ${ref("raw_products")}  p USING(product_id) LEFT JOIN ${ref("raw_customers")}  c USING(customer_id) WHERE p.product_id IS NULL OR c.customer_id IS NULL OR l.quantity IS NULL OR l.quantity<=0

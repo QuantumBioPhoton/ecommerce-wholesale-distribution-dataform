@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "One row per fictional vendor.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "supplier_id"
+    ]
+  }
+}
+
+SELECT FORMAT('S%02d', n) supplier_id, FORMAT('Demo Supplier %d', n) supplier_name, 3+n contractual_lead_days FROM UNNEST(GENERATE_ARRAY(1,6)) n

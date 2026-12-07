@@ -1,0 +1,16 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "Digital sessions with or without conversion; phone orders excluded.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "session_id"
+    ]
+  }
+}
+
+SELECT session_id,customer_id,order_date session_date,channel, ['organic','paid_search','email'][OFFSET(MOD(CAST(RIGHT(order_id,5) AS INT64),3))] campaign, order_id FROM ${ref("raw_orders")}  WHERE channel!='phone'
+UNION ALL SELECT FORMAT('BROWSE%05d',n),FORMAT('C%04d',1+MOD(n*13,300)),DATE_ADD(DATE '2026-11-01',INTERVAL MOD(n,25) DAY),IF(MOD(n,2)=0,'web','mobile'),['organic','paid_search','email'][OFFSET(MOD(n,3))],CAST(NULL AS STRING) FROM UNNEST(GENERATE_ARRAY(1,1800)) n

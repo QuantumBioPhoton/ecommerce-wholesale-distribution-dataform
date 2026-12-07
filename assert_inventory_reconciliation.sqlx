@@ -1,0 +1,10 @@
+config {
+  "type": "assertion",
+  "description": "Latest balance must equal all signed ledger movements.",
+  "tags": [
+    "quality"
+  ]
+}
+
+WITH l AS (SELECT product_id,warehouse_id,SUM(signed_qty) ledger_qty FROM ${ref("fact_inventory_movement")}  GROUP BY 1,2)
+SELECT l.product_id,l.warehouse_id,l.ledger_qty,i.on_hand_qty FROM l JOIN ${ref("mart_inventory_position")}  i USING(product_id,warehouse_id) WHERE l.ledger_qty<>i.on_hand_qty

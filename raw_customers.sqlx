@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "Synthetic customers with fake emails to demonstrate PII separation.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "customer_id"
+    ]
+  }
+}
+
+SELECT FORMAT('C%04d',n) customer_id, ['Trade','DIY','Commercial'][OFFSET(MOD(n,3))] segment, ['NC','TX','OH','NV','NJ','NY'][OFFSET(MOD(n,6))] state, FORMAT('demo%04d@example.invalid',n) email FROM UNNEST(GENERATE_ARRAY(1,300)) n

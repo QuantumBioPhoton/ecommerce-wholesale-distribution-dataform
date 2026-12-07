@@ -1,0 +1,44 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "Synthetic catalog, public model references for three examples; prices and identifiers invented.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_id"
+    ],
+    "nonNull": [
+      "sku",
+      "supplier_id"
+    ]
+  }
+}
+
+SELECT * FROM UNNEST(ARRAY<STRUCT<product_id STRING, sku STRING, category STRING, subcategory STRING, product_name STRING, public_model_reference STRING, supplier_id STRING, base_price NUMERIC, standard_cost NUMERIC, reorder_point INT64>>[
+STRUCT('P001', 'LAB-00001', 'Plumbing', 'Fittings', 'Push-to-connect brass elbow', '', 'S01', NUMERIC '12.50', NUMERIC '7.10', 40),
+STRUCT('P002', 'LAB-00002', 'Plumbing', 'Fittings', 'PEX tee fitting', '', 'S02', NUMERIC '5.20', NUMERIC '2.70', 55),
+STRUCT('P003', 'LAB-00003', 'Plumbing', 'Valves', 'Full-port ball valve', '', 'S03', NUMERIC '24.90', NUMERIC '14.20', 70),
+STRUCT('P004', 'LAB-00004', 'Plumbing', 'Pipe', 'PEX tubing coil', '', 'S04', NUMERIC '84.00', NUMERIC '52.00', 25),
+STRUCT('P005', 'LAB-00005', 'Plumbing', 'Water heaters', 'Commercial electric water heater', 'DSE-120', 'S05', NUMERIC '4100.00', NUMERIC '3100.00', 40),
+STRUCT('P006', 'LAB-00006', 'Plumbing', 'Fixtures', 'Kitchen faucet', '', 'S06', NUMERIC '105.00', NUMERIC '63.00', 55),
+STRUCT('P007', 'LAB-00007', 'HVAC', 'Thermostats', 'Wi-Fi programmable thermostat', 'TH8321WF1001', 'S01', NUMERIC '189.00', NUMERIC '120.00', 70),
+STRUCT('P008', 'LAB-00008', 'HVAC', 'Motors', 'Blower motor', '', 'S02', NUMERIC '165.00', NUMERIC '102.00', 25),
+STRUCT('P009', 'LAB-00009', 'HVAC', 'Mini-splits', 'Ductless mini-split system', '', 'S03', NUMERIC '1199.00', NUMERIC '850.00', 40),
+STRUCT('P010', 'LAB-00010', 'HVAC', 'Air quality', 'Pleated air filter', '', 'S04', NUMERIC '18.00', NUMERIC '9.00', 55),
+STRUCT('P011', 'LAB-00011', 'HVAC', 'Accessories', 'Condensate pump', '', 'S05', NUMERIC '65.00', NUMERIC '35.00', 70),
+STRUCT('P012', 'LAB-00012', 'HVAC', 'Controls', 'Contactor relay', '', 'S06', NUMERIC '23.00', NUMERIC '12.00', 25),
+STRUCT('P013', 'LAB-00013', 'Heating', 'Hydronics', 'Circulator pump', '', 'S01', NUMERIC '142.00', NUMERIC '90.00', 40),
+STRUCT('P014', 'LAB-00014', 'Heating', 'Controls', 'Zone valve', '', 'S02', NUMERIC '89.00', NUMERIC '55.00', 55),
+STRUCT('P015', 'LAB-00015', 'Heating', 'Boiler parts', 'Pressure relief valve', '', 'S03', NUMERIC '34.00', NUMERIC '18.00', 70),
+STRUCT('P016', 'LAB-00016', 'Heating', 'Expansion tanks', 'Hydronic expansion tank', '', 'S04', NUMERIC '64.00', NUMERIC '39.00', 25),
+STRUCT('P017', 'LAB-00017', 'Electrical', 'Wire', 'Building wire spool', '', 'S05', NUMERIC '115.00', NUMERIC '73.00', 40),
+STRUCT('P018', 'LAB-00018', 'Electrical', 'Conduit', 'EMT conduit fitting', '', 'S06', NUMERIC '6.40', NUMERIC '3.40', 55),
+STRUCT('P019', 'LAB-00019', 'Electrical', 'Breakers', 'Circuit breaker', '', 'S01', NUMERIC '35.00', NUMERIC '20.00', 70),
+STRUCT('P020', 'LAB-00020', 'Electrical', 'Devices', 'GFCI receptacle', '', 'S02', NUMERIC '24.00', NUMERIC '13.00', 25),
+STRUCT('P021', 'LAB-00021', 'Tools', 'Hand tools', 'Pipe cutter', '', 'S03', NUMERIC '49.00', NUMERIC '28.00', 40),
+STRUCT('P022', 'LAB-00022', 'Tools', 'Test instruments', 'Digital multimeter', '', 'S04', NUMERIC '79.00', NUMERIC '47.00', 55),
+STRUCT('P023', 'LAB-00023', 'Plumbing', 'Accessories', 'Water heater drain pan', 'WHPA24', 'S05', NUMERIC '28.00', NUMERIC '16.00', 70),
+STRUCT('P024', 'LAB-00024', 'HVAC', 'Accessories', 'Insulated line set', '', 'S06', NUMERIC '99.00', NUMERIC '58.00', 25)
+])

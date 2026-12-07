@@ -1,0 +1,28 @@
+config {
+  "type": "incremental",
+  "schema": "ewd_core",
+  "description": "Incremental MERGE by stable event ID, ingestion watermark plus two-day overlap; re-reads full history for changed keys.",
+  "tags": [
+    "core",
+    "incremental"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "event_id"
+    ],
+    "nonNull": [
+      "event_id",
+      "event_ts",
+      "last_ingested_at"
+    ]
+  },
+  "uniqueKey": ["event_id"],
+  "bigquery": { "partitionBy": "event_date", "clusterBy": ["event_type", "session_id"] }
+}
+
+WITH changed AS (
+ SELECT DISTINCT event_id FROM ${ref("raw_event_delivery")} 
+ ${when(incremental(), `WHERE ingested_at >= TIMESTAMP_SUB(COALESCE((SELECT MAX(last_ingested_at) FROM ${self()}), TIMESTAMP '2000-01-01 00:00:00+00'), INTERVAL 2 DAY)`, ``)}
+)
+SELECT e.event_id,ANY_VALUE(e.session_id) session_id,ANY_VALUE(e.event_type) event_type,MIN(e.event_ts) event_ts,DATE(MIN(e.event_ts)) event_date,MIN(e.ingested_at) first_ingested_at,MAX(e.ingested_at) last_ingested_at,COUNT(*) delivery_count
+FROM ${ref("raw_event_delivery")}  e JOIN changed c USING(event_id) GROUP BY e.event_id

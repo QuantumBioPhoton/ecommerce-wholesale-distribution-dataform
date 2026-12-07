@@ -1,0 +1,33 @@
+config {
+  "type": "table",
+  "schema": "ewd_core",
+  "description": "Accumulating lifecycle fact at order-line grain; cohort sales net of observed refunds, excludes tax and freight.",
+  "tags": [
+    "core",
+    "commerce"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "order_line_id"
+    ],
+    "nonNull": [
+      "product_key",
+      "customer_id"
+    ],
+    "rowConditions": [
+      "returned_qty <= shipped_qty",
+      "shipped_qty <= ordered_qty",
+      "net_shipped_sales >= 0"
+    ]
+  },
+  "dependencies": ["assert_order_line_integrity"],
+  "bigquery": { "partitionBy": "order_date", "clusterBy": ["product_id", "warehouse_id"] }
+}
+
+SELECT l.order_line_id,l.order_id,l.order_date,l.customer_id,l.product_id,d.product_key,l.warehouse_id,l.channel,l.quantity ordered_qty,l.unit_price,l.unit_cost,l.discount_rate,l.gross_order_value,l.ordered_net_value,
+ l.is_cancelled, COALESCE(s.shipped_qty,0) shipped_qty, s.ship_date,s.promised_delivery_date,s.delivered_date,COALESCE(r.returned_qty,0) returned_qty,COALESCE(r.refund_amount,NUMERIC '0') refund_amount,
+ CASE WHEN l.is_cancelled THEN 'CANCELLED' WHEN r.return_id IS NOT NULL THEN 'RETURNED' WHEN s.delivered_date IS NOT NULL THEN 'DELIVERED' WHEN s.ship_date IS NOT NULL THEN 'SHIPPED' ELSE 'OPEN' END lifecycle_status,
+ ROUND(COALESCE(s.shipped_qty,0)*l.unit_price*(1-l.discount_rate),2)-COALESCE(r.refund_amount,NUMERIC '0') net_shipped_sales,
+ (COALESCE(s.shipped_qty,0)-IF(COALESCE(r.restockable,FALSE),COALESCE(r.returned_qty,0),0))*l.unit_cost net_cogs
+FROM ${ref("stg_order_lines")}  l JOIN ${ref("dim_product")}  d ON d.product_id=l.product_id AND l.order_date>=d.effective_date AND (d.valid_to IS NULL OR l.order_date<d.valid_to)
+LEFT JOIN ${ref("raw_shipments")}  s USING(order_line_id) LEFT JOIN ${ref("raw_returns")}  r USING(order_line_id)

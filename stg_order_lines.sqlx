@@ -1,0 +1,25 @@
+config {
+  "type": "view",
+  "schema": "ewd_staging",
+  "description": "Canonical OMS line shape. Optional duplicate intentionally fails quality gate.",
+  "tags": [
+    "staging"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "order_line_id"
+    ],
+    "nonNull": [
+      "order_line_id",
+      "product_id"
+    ],
+    "rowConditions": [
+      "quantity > 0"
+    ]
+  }
+}
+
+SELECT l.*,o.customer_id,o.channel,o.is_cancelled, ROUND(l.quantity*l.unit_price,2) gross_order_value, ROUND(l.quantity*l.unit_price*(1-l.discount_rate),2) ordered_net_value
+FROM ${ref("raw_order_lines")}  l JOIN ${ref("raw_orders")}  o USING(order_id)
+UNION ALL SELECT l.*,o.customer_id,o.channel,o.is_cancelled,ROUND(l.quantity*l.unit_price,2),ROUND(l.quantity*l.unit_price*(1-l.discount_rate),2)
+FROM ${ref("raw_order_lines")}  l JOIN ${ref("raw_orders")}  o USING(order_id) WHERE l.order_line_id='O00001-1' AND ${lab.bad ? 'TRUE' : 'FALSE'}

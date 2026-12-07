@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_mart",
+  "description": "Line-level warehouse fulfillment; on-time denominator is delivered lines.",
+  "tags": [
+    "mart"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "warehouse_id"
+    ]
+  }
+}
+
+SELECT warehouse_id,COUNTIF(NOT is_cancelled) eligible_lines,COUNTIF(ship_date IS NOT NULL) shipped_lines,COUNTIF(delivered_date IS NOT NULL) delivered_lines,COUNTIF(delivered_date<=promised_delivery_date) on_time_lines,SAFE_DIVIDE(COUNTIF(delivered_date<=promised_delivery_date),COUNTIF(delivered_date IS NOT NULL)) on_time_delivery_rate,AVG(DATE_DIFF(ship_date,order_date,DAY)) avg_days_to_ship FROM ${ref("fact_order_line")}  GROUP BY 1

@@ -1,0 +1,32 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "Two line items per order; point-in-time list price and historical cost.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "order_line_id"
+    ],
+    "nonNull": [
+      "order_id",
+      "product_id"
+    ],
+    "rowConditions": [
+      "quantity > 0",
+      "unit_price >= 0"
+    ]
+  }
+}
+
+WITH lines AS (
+ SELECT o.*, line_no, FORMAT('P%03d',1+MOD(CAST(RIGHT(o.order_id,5) AS INT64)*7+line_no*11,24)) product_id,
+  FORMAT('W%02d',1+MOD(CAST(RIGHT(o.order_id,5) AS INT64)+DIV(CAST(RIGHT(o.order_id,5) AS INT64),24)+line_no,4)) warehouse_id,
+  1+MOD(CAST(RIGHT(o.order_id,5) AS INT64)+line_no,4) quantity
+ FROM ${ref("raw_orders")}  o CROSS JOIN UNNEST([1,2]) line_no
+)
+SELECT CONCAT(l.order_id,'-',CAST(line_no AS STRING)) order_line_id, l.order_id, l.product_id, warehouse_id, l.order_date, quantity, h.list_price unit_price, p.standard_cost unit_cost,
+ IF(MOD(CAST(RIGHT(l.order_id,5) AS INT64),5)=0,NUMERIC '0.10',NUMERIC '0') discount_rate
+FROM lines l JOIN ${ref("raw_products")}  p USING(product_id) JOIN ${ref("raw_product_history")}  h ON h.product_id=l.product_id AND h.effective_date<=l.order_date
+QUALIFY ROW_NUMBER() OVER(PARTITION BY l.order_id,line_no ORDER BY h.effective_date DESC)=1

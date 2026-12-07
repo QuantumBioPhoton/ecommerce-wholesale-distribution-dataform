@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "Four fictional fulfillment regions, not actual facilities.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "warehouse_id"
+    ]
+  }
+}
+
+SELECT FORMAT('W%02d', n) warehouse_id, region FROM UNNEST(['East','Central','West','South']) region WITH OFFSET off CROSS JOIN UNNEST([off+1]) n

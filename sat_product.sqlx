@@ -1,0 +1,16 @@
+config {
+  "type": "table",
+  "schema": "ewd_vault",
+  "description": "Data Vault teaching satellite; history and hashdiff; not production historization.",
+  "tags": [
+    "vault"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_hk",
+      "demo_load_ts"
+    ]
+  }
+}
+
+SELECT TO_HEX(SHA256(product_id)) product_hk,TIMESTAMP(effective_date) demo_load_ts,TO_HEX(SHA256(TO_JSON_STRING(STRUCT(sku,category,subcategory,product_name,list_price,lifecycle_status)))) hashdiff,sku,category,subcategory,product_name,list_price,lifecycle_status,'PIM_SIM' record_source FROM ${ref("raw_product_history")}

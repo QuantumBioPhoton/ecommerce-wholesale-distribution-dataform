@@ -1,0 +1,18 @@
+config {
+  "type": "table",
+  "schema": "ewd_mart",
+  "description": "Order-date cohort/category sales; orders not additive across categories.",
+  "tags": [
+    "mart"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "order_date",
+      "category"
+    ]
+  },
+  "bigquery": { "partitionBy": "order_date", "clusterBy": ["category"] }
+}
+
+SELECT f.order_date,d.category,COUNT(DISTINCT IF(NOT f.is_cancelled,f.order_id,NULL)) orders_with_category, SUM(IF(f.is_cancelled,0,f.ordered_qty)) booked_units,SUM(f.shipped_qty) shipped_units,SUM(f.returned_qty) returned_units,SUM(IF(f.is_cancelled,0,f.ordered_net_value)) booked_sales,SUM(f.net_shipped_sales) net_shipped_sales,SUM(f.net_cogs) net_cogs,SUM(f.net_shipped_sales-f.net_cogs) gross_margin,SAFE_DIVIDE(SUM(f.net_shipped_sales-f.net_cogs),SUM(f.net_shipped_sales)) gross_margin_rate
+FROM ${ref("fact_order_line")}  f JOIN ${ref("dim_product")}  d USING(product_key) GROUP BY 1,2

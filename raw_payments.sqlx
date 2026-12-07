@@ -1,0 +1,16 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "Simulated line-allocated captures and refunds, not a payment processor model.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "payment_id"
+    ]
+  }
+}
+
+SELECT CONCAT('CAP-',l.order_line_id) payment_id,l.order_line_id,l.order_date payment_date,'CAPTURE' payment_type,ROUND(l.quantity*l.unit_price*(1-l.discount_rate),2) signed_amount FROM ${ref("raw_order_lines")}  l JOIN ${ref("raw_orders")}  o USING(order_id) WHERE NOT o.is_cancelled
+UNION ALL SELECT CONCAT('REF-',return_id),order_line_id,return_date,'REFUND',-refund_amount FROM ${ref("raw_returns")}

@@ -1,0 +1,15 @@
+config {
+  "type": "table",
+  "schema": "ewd_vault",
+  "description": "Data Vault teaching hub; simulated load timestamp, rebuilt rather than append-only.",
+  "tags": [
+    "vault"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "product_hk"
+    ]
+  }
+}
+
+SELECT TO_HEX(SHA256(product_id)) product_hk,product_id,TIMESTAMP(MIN(effective_date)) demo_first_load_ts,'PIM_SIM' record_source FROM ${ref("raw_product_history")}  GROUP BY product_id

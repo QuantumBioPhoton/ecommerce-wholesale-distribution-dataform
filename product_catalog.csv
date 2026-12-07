@@ -1,0 +1,25 @@
+product_id,sku,category,subcategory,product_name,public_model_reference,supplier_id,base_price,standard_cost,reorder_point
+P001,LAB-00001,Plumbing,Fittings,Push-to-connect brass elbow,,S01,12.50,7.10,40
+P002,LAB-00002,Plumbing,Fittings,PEX tee fitting,,S02,5.20,2.70,55
+P003,LAB-00003,Plumbing,Valves,Full-port ball valve,,S03,24.90,14.20,70
+P004,LAB-00004,Plumbing,Pipe,PEX tubing coil,,S04,84.00,52.00,25
+P005,LAB-00005,Plumbing,Water heaters,Commercial electric water heater,DSE-120,S05,4100.00,3100.00,40
+P006,LAB-00006,Plumbing,Fixtures,Kitchen faucet,,S06,105.00,63.00,55
+P007,LAB-00007,HVAC,Thermostats,Wi-Fi programmable thermostat,TH8321WF1001,S01,189.00,120.00,70
+P008,LAB-00008,HVAC,Motors,Blower motor,,S02,165.00,102.00,25
+P009,LAB-00009,HVAC,Mini-splits,Ductless mini-split system,,S03,1199.00,850.00,40
+P010,LAB-00010,HVAC,Air quality,Pleated air filter,,S04,18.00,9.00,55
+P011,LAB-00011,HVAC,Accessories,Condensate pump,,S05,65.00,35.00,70
+P012,LAB-00012,HVAC,Controls,Contactor relay,,S06,23.00,12.00,25
+P013,LAB-00013,Heating,Hydronics,Circulator pump,,S01,142.00,90.00,40
+P014,LAB-00014,Heating,Controls,Zone valve,,S02,89.00,55.00,55
+P015,LAB-00015,Heating,Boiler parts,Pressure relief valve,,S03,34.00,18.00,70
+P016,LAB-00016,Heating,Expansion tanks,Hydronic expansion tank,,S04,64.00,39.00,25
+P017,LAB-00017,Electrical,Wire,Building wire spool,,S05,115.00,73.00,40
+P018,LAB-00018,Electrical,Conduit,EMT conduit fitting,,S06,6.40,3.40,55
+P019,LAB-00019,Electrical,Breakers,Circuit breaker,,S01,35.00,20.00,70
+P020,LAB-00020,Electrical,Devices,GFCI receptacle,,S02,24.00,13.00,25
+P021,LAB-00021,Tools,Hand tools,Pipe cutter,,S03,49.00,28.00,40
+P022,LAB-00022,Tools,Test instruments,Digital multimeter,,S04,79.00,47.00,55
+P023,LAB-00023,Plumbing,Accessories,Water heater drain pan,WHPA24,S05,28.00,16.00,70
+P024,LAB-00024,HVAC,Accessories,Insulated line set,,S06,99.00,58.00,25

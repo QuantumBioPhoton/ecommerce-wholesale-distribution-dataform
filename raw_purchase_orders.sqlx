@@ -1,0 +1,18 @@
+config {
+  "type": "table",
+  "schema": "ewd_raw",
+  "description": "Purchase order lines by vendor, SKU and warehouse.",
+  "tags": [
+    "raw"
+  ],
+  "assertions": {
+    "uniqueKey": [
+      "po_line_id"
+    ]
+  }
+}
+
+SELECT CONCAT('PO-',p.product_id,'-',w.warehouse_id,'-',CAST(cycle AS STRING)) po_line_id,p.product_id,p.supplier_id,w.warehouse_id,
+ DATE_ADD(DATE '2026-10-27', INTERVAL cycle*9 DAY) po_date, 80+MOD(CAST(RIGHT(p.product_id,3) AS INT64)*7+cycle*5,100) ordered_qty, p.standard_cost purchase_unit_cost,
+ DATE_ADD(DATE '2026-10-27', INTERVAL (cycle*9+s.contractual_lead_days) DAY) promised_date
+FROM ${ref("raw_products")}  p CROSS JOIN ${ref("raw_warehouses")}  w CROSS JOIN UNNEST([0,1,2,3]) cycle JOIN ${ref("raw_suppliers")}  s ON p.supplier_id=s.supplier_id
